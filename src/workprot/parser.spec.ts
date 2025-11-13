@@ -6,6 +6,7 @@ describe("workprot parser", () => {
     const input = `- [ ] 2025-10-01:
     - 09:00 – 12:00
   test
+    - Lorem-ipsum dolor sit amet.
     - Lorem ipsum dolor sit amet.`;
 
     const result = parse(input);
@@ -20,7 +21,8 @@ describe("workprot parser", () => {
       start: "09:00",
       end: "12:00",
     });
-    expect(entry.logs).toHaveLength(1);
-    expect(entry.logs[0]).toBe("Lorem ipsum dolor sit amet.");
+    expect(entry.logs).toHaveLength(2);
+    expect(entry.logs[0]).toBe("Lorem-ipsum dolor sit amet.");
+    expect(entry.logs[1]).toBe("Lorem ipsum dolor sit amet.");
   });
 });

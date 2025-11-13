@@ -67,6 +67,13 @@ interface WorkEntry {
   logs: string[];
 }
 
+// Helper function to check if a string is a valid time range
+function isTimeRange(content: string): boolean {
+  // Match pattern: HH:MM (whitespace) dash/en-dash (whitespace) HH:MM
+  const timeRangePattern = /^\s*\d+:\d+\s*[-–]\s*\d+:\d+\s*$/;
+  return timeRangePattern.test(content);
+}
+
 export function parse(input: string): WorkEntry[] {
   const entries: WorkEntry[] = [];
   let currentEntry: WorkEntry | null = null;
@@ -189,31 +196,25 @@ export function parse(input: string): WorkEntry[] {
 
       case State.SUBITEM_CONTENT:
         if (char === "\n") {
-          // Check if we found a dash (time range separator)
-          if (currentEntry) {
-            if (dashIndex !== -1) {
-              // It's a time range
-              const start = buffer.substring(0, dashIndex).trim();
-              const end = buffer.substring(dashIndex + 1).trim();
-              if (start && end) {
+          if (currentEntry && buffer.trim()) {
+            // Check if the content is a time range
+            if (isTimeRange(buffer)) {
+              // Find the dash separator to split start and end times
+              const dashMatch = buffer.match(/([-–])/);
+              if (dashMatch && dashMatch.index !== undefined) {
+                const start = buffer.substring(0, dashMatch.index).trim();
+                const end = buffer.substring(dashMatch.index + 1).trim();
                 currentEntry.timeRanges.push({ start, end });
               }
             } else {
               // It's a work log
-              const content = buffer.trim();
-              if (content) {
-                currentEntry.logs.push(content);
-              }
+              currentEntry.logs.push(buffer.trim());
             }
           }
           buffer = "";
           dashIndex = -1;
           sm.transition(State.LINE_START);
         } else {
-          // Track first occurrence of dash or en-dash
-          if (dashIndex === -1 && (char === "-" || char === "–")) {
-            dashIndex = buffer.length;
-          }
           buffer += char;
         }
         break;
@@ -228,19 +229,17 @@ export function parse(input: string): WorkEntry[] {
 
   // Handle any remaining buffered content
   if (sm.state === State.SUBITEM_CONTENT && buffer.trim() && currentEntry) {
-    if (dashIndex !== -1) {
-      // It's a time range
-      const start = buffer.substring(0, dashIndex).trim();
-      const end = buffer.substring(dashIndex + 1).trim();
-      if (start && end) {
+    if (isTimeRange(buffer)) {
+      // Find the dash separator to split start and end times
+      const dashMatch = buffer.match(/([-–])/);
+      if (dashMatch && dashMatch.index !== undefined) {
+        const start = buffer.substring(0, dashMatch.index).trim();
+        const end = buffer.substring(dashMatch.index + 1).trim();
         currentEntry.timeRanges.push({ start, end });
       }
     } else {
       // It's a work log
-      const content = buffer.trim();
-      if (content) {
-        currentEntry.logs.push(content);
-      }
+      currentEntry.logs.push(buffer.trim());
     }
   }
 
