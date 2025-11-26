@@ -67,6 +67,8 @@ interface WorkEntry {
   logs: string[];
 }
 
+export type Workprot = WorkEntry[];
+
 // Helper function to check if a string is a valid time range
 function isTimeRange(content: string): boolean {
   // Match pattern: HH:MM (whitespace) dash/en-dash (whitespace) HH:MM
@@ -74,7 +76,7 @@ function isTimeRange(content: string): boolean {
   return timeRangePattern.test(content);
 }
 
-export function parse(input: string): WorkEntry[] {
+export function parse(input: string): Workprot {
   const entries: WorkEntry[] = [];
   let currentEntry: WorkEntry | null = null;
 
