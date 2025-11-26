@@ -3,6 +3,9 @@
   "module": "index.ts",
   "type": "module",
   "private": true,
+  "bin": {
+    "workprot": "./index.ts"
+  },
   "devDependencies": {
     "@types/bun": "latest"
   },
@@ -10,6 +13,7 @@
     "typescript": "^5"
   },
   "dependencies": {
-    "@initics/tsm": "^1.0.2"
+    "@initics/tsm": "^1.0.2",
+    "xlsx": "^0.18.5"
   }
 }
