@@ -14,7 +14,7 @@ describe("workprot parser", () => {
     expect(result.entries[0]).toBeDefined();
     const entry = result.entries[0]!;
     expect(entry.checked).toBe(false);
-    expect(entry.date).toStrictEqual(new Date("2025-10-01"));
+    expect(entry.dateString).toStrictEqual("2025-10-01");
     expect(entry.todo).toBe(false);
     expect(entry.total).toBe(3);
     expect(entry.timeRanges).toHaveLength(1);

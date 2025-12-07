@@ -30,14 +30,15 @@ async function parse(path: string): Promise<Workprot> {
 }
 
 function prettyPrint(workprot: Workprot): void {
-  const result = workprot.entries
-    .map((entry) => {
-      const logs = entry.logs.map((log) => `- ${log}`).join("\n");
-      const todoPrefix = entry.todo ? "> [!WARNING]\n> TODO\n" : "";
-      const dateString = entry.date.toLocaleDateString("de-DE");
-      return `# ${dateString} [${entry.total}h]:\n${todoPrefix}${logs}`;
-    })
-    .concat([`---`, `=> TOTAL: ${workprot.total}h`])
+  const entries = workprot.entries.map((entry) => {
+    const logs = entry.logs.map((log) => `- ${log}`).join("\n");
+    const todoPrefix = entry.todo ? "> [!WARNING]\n> TODO\n" : "";
+    const dateString = entry.dateString;
+    return `## ${dateString} [${entry.total}h]:\n${todoPrefix}${logs}`;
+  });
+  const result = [`# ${workprot.project}`, `> Author: ${workprot.author}`]
+    .concat(entries)
+    .concat([`---`, `TOTAL: ${workprot.total}h`])
     .join("\n\n");
   console.log(result);
 }
@@ -48,15 +49,17 @@ const commands = {
     const workprot = await parse(path);
     prettyPrint(workprot);
   },
-  toXlsx: async (argPath: string | undefined) => {
+  toXlsx: async (argPath: string | undefined, customHeader?: string) => {
+    let header = ["Project", "Date", "Author", "Duration (h)", "Description"];
+    if (customHeader) {
+      header = customHeader.split(",");
+    }
     const path = await validateWorkprotSourcePath(argPath);
     const workprot = await parse(path);
     serializeWorkbookXlsxFile(
       `${basename(path, extname(path))}.xlsx`,
       workprot,
-      ["Task", "Date", "Author", "Duration (h)", "Description"],
-      "Task name",
-      "Author name",
+      header,
     );
   },
 };
@@ -64,7 +67,13 @@ const commands = {
 async function main(): Promise<void> {
   const { values, positionals } = parseArgs({
     args: Bun.argv,
-    options: {},
+    options: {
+      header: {
+        type: "string",
+        short: "h",
+        description: "Custom spreadsheet header (comma separated)",
+      },
+    },
     strict: true,
     allowPositionals: true,
   });
@@ -77,7 +86,7 @@ async function main(): Promise<void> {
         break;
 
       case "to-xlsx":
-        await commands.toXlsx(positionals[3]);
+        await commands.toXlsx(positionals[3], values.header);
         break;
 
       case undefined:

@@ -1,5 +1,9 @@
 export class Workprot {
-  constructor(readonly entries: WorkEntry[]) {}
+  constructor(
+    readonly author: string,
+    readonly project: string,
+    readonly entries: WorkEntry[],
+  ) {}
 
   get total(): number {
     return this.entries.reduce((total, entry) => total + entry.total, 0);
@@ -23,6 +27,10 @@ export class WorkEntry {
 
   get todo(): boolean {
     return this.logs.some((log) => log.includes("@TODO"));
+  }
+
+  get dateString(): string {
+    return this.date.toISOString().split("T")[0]!;
   }
 }
 

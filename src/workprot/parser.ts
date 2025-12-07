@@ -1,4 +1,5 @@
 import { StateMachine, type StateMachineDefinition } from "@initics/tsm";
+import matter from "gray-matter";
 import { Workprot, WorkEntry, type TimeRange } from "./workprot";
 
 export function parse(input: string): Workprot {
@@ -70,10 +71,13 @@ export class WorkprotParser {
 
   parse(input: string): Workprot {
     const workprotBuilder = new WorkprotBuilder();
-    const len = input.length;
+    const { content, data } = matter(input);
+    const len = content.length;
+    workprotBuilder.setAuthor(data.author);
+    workprotBuilder.setProject(data.project);
 
     for (let i = 0; i < len; i++) {
-      const char = input[i]!;
+      const char = content[i]!;
 
       switch (this.sm.state) {
         case State.LINE_START:
@@ -240,6 +244,8 @@ export class WorkprotParser {
 }
 
 class WorkprotBuilder {
+  private author: string = "";
+  private project: string = "";
   private entries: WorkEntryBuilder[] = [];
 
   get hasEntries(): boolean {
@@ -254,12 +260,24 @@ class WorkprotBuilder {
     }
   }
 
+  setAuthor(author: string | null | undefined): void {
+    this.author = author || "";
+  }
+
+  setProject(project: string | null | undefined): void {
+    this.project = project || "";
+  }
+
   addEntry(): void {
     this.entries.push(new WorkEntryBuilder());
   }
 
   build(): Workprot {
-    return new Workprot(this.entries.map((entry) => entry.build()));
+    return new Workprot(
+      this.author,
+      this.project,
+      this.entries.map((entry) => entry.build()),
+    );
   }
 }
 
