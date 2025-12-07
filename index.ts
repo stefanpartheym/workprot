@@ -2,8 +2,9 @@
 
 import { basename, extname } from "path";
 import { parseArgs } from "util";
-import { parse as parseWorkprot, type Workprot } from "./src/workprot/parser";
+import { parse as parseWorkprot } from "./src/workprot/parser";
 import { serializeXlsxFile as serializeWorkbookXlsxFile } from "./src/workprot/serialize-xlsx";
+import type { Workprot } from "./src/workprot/workprot";
 
 function help(): void {
   console.log(`
@@ -29,11 +30,14 @@ async function parse(path: string): Promise<Workprot> {
 }
 
 function prettyPrint(workprot: Workprot): void {
-  const result = workprot
+  const result = workprot.entries
     .map((entry) => {
       const logs = entry.logs.map((log) => `- ${log}`).join("\n");
-      return `# ${entry.date}:\n${logs}`;
+      const todoPrefix = entry.todo ? "> [!WARNING]\n> TODO\n" : "";
+      const dateString = entry.date.toLocaleDateString("de-DE");
+      return `# ${dateString} [${entry.total}h]:\n${todoPrefix}${logs}`;
     })
+    .concat([`---`, `=> TOTAL: ${workprot.total}h`])
     .join("\n\n");
   console.log(result);
 }

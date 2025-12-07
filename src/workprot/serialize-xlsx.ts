@@ -1,9 +1,9 @@
 import * as xlsx from "xlsx";
-import type { WorkEntry, Workprot } from "./parser";
+import type { Workprot } from "./workprot";
 
 export function serializeXlsxFile(
   path: string,
-  workprot: WorkEntry[],
+  workprot: Workprot,
   headers: string[],
   task: string,
   author: string,
@@ -18,15 +18,13 @@ export function serializeXlsx(
   task: string,
   author: string,
 ): xlsx.WorkBook {
-  // TODO: Calculate work duration.
-  const hours = 0;
   const sheetHeader = [headers] as any[];
-  const sheetData = workprot.map((entry) => {
+  const sheetData = workprot.entries.map((entry) => {
     return [
       task,
       entry.date,
       author,
-      hours,
+      entry.total,
       entry.logs.map((log) => `• ${log}`).join("\n"),
     ];
   });
