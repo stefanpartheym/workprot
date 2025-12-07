@@ -25,7 +25,7 @@ export function serializeXlsx(
       entry.date,
       author,
       entry.total,
-      entry.logs.map((log) => `• ${log}`).join("\n"),
+      entry.logs.map((log) => `– ${log}`).join("\n"),
     ];
   });
   const sheet = xlsx.utils.aoa_to_sheet(sheetHeader.concat(sheetData));
