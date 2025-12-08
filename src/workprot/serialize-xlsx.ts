@@ -64,7 +64,7 @@ class ColumnDefinitions {
 export async function serializeXlsxFile(
   path: string,
   workprot: Workprot,
-  headers: string[],
+  headers?: string[],
 ): Promise<void> {
   const wb = serializeXlsx(workprot, headers);
   await wb.xlsx.writeFile(path);
@@ -72,12 +72,14 @@ export async function serializeXlsxFile(
 
 export function serializeXlsx(
   workprot: Workprot,
-  headers: string[],
+  headers?: string[],
 ): exceljs.Workbook {
   const wb = new exceljs.Workbook();
   const sheet = wb.addWorksheet("wp");
   const columnDefinitions = new ColumnDefinitions();
-  columnDefinitions.setNames(headers);
+  if (headers) {
+    columnDefinitions.setNames(headers);
+  }
   sheet.addRow(columnDefinitions.headers);
 
   // Set column widths and styles.

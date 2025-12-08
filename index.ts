@@ -49,17 +49,14 @@ const commands = {
     const workprot = await parse(path);
     prettyPrint(workprot);
   },
-  toXlsx: async (argPath: string | undefined, customHeader?: string) => {
-    let header = ["Project", "Date", "Author", "Duration (h)", "Description"];
-    if (customHeader) {
-      header = customHeader.split(",");
-    }
+  toXlsx: async (argPath: string | undefined, customHeaders?: string) => {
+    const headers = customHeaders ? customHeaders.split(",") : undefined;
     const path = await validateWorkprotSourcePath(argPath);
     const workprot = await parse(path);
     serializeWorkbookXlsxFile(
       `${basename(path, extname(path))}.xlsx`,
       workprot,
-      header,
+      headers,
     );
   },
 };
