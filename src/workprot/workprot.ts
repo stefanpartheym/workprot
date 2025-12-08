@@ -8,6 +8,10 @@ export class Workprot {
   get total(): number {
     return this.entries.reduce((total, entry) => total + entry.total, 0);
   }
+
+  get todo(): boolean {
+    return this.entries.some((entry) => entry.todo);
+  }
 }
 
 export class WorkEntry {

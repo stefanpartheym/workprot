@@ -1,16 +1,11 @@
 #! /usr/bin/env bun
 
+import cac from "cac";
 import { basename, extname } from "path";
-import { parseArgs } from "util";
+import packageJson from "./package.json" with { type: "json" };
 import { parse as parseWorkprot } from "./src/workprot/parser";
 import { serializeXlsxFile as serializeWorkbookXlsxFile } from "./src/workprot/serialize-xlsx";
 import type { Workprot } from "./src/workprot/workprot";
-
-function help(): void {
-  console.log(`
-Usage: TODO
-`);
-}
 
 async function validateWorkprotSourcePath(
   path: string | undefined,
@@ -53,6 +48,9 @@ const commands = {
     const headers = customHeaders ? customHeaders.split(",") : undefined;
     const path = await validateWorkprotSourcePath(argPath);
     const workprot = await parse(path);
+    if (workprot.todo) {
+      console.warn("WARN: Workprot contains TODO entries.");
+    }
     serializeWorkbookXlsxFile(
       `${basename(path, extname(path))}.xlsx`,
       workprot,
@@ -62,43 +60,24 @@ const commands = {
 };
 
 async function main(): Promise<void> {
-  const { values, positionals } = parseArgs({
-    args: Bun.argv,
-    options: {
-      header: {
-        type: "string",
-        short: "h",
-        description: "Custom spreadsheet header (comma separated)",
-      },
-    },
-    strict: true,
-    allowPositionals: true,
-  });
-
-  const command = positionals[2];
-  try {
-    switch (command) {
-      case "parse":
-        await commands.parse(positionals[3]);
-        break;
-
-      case "xlsx":
-        await commands.toXlsx(positionals[3], values.header);
-        break;
-
-      case undefined:
-        help();
-        break;
-
-      default:
-        console.error(`Unknown command: ${command}`);
-        help();
-        break;
-    }
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    console.error(`ERROR: Command "${command}" failed: ${message}`);
-  }
+  const cli = cac("workprot");
+  cli.version((packageJson as any).version || "0.0.0");
+  cli.command("").action(() => cli.outputHelp());
+  cli
+    .command(
+      "parse <path>",
+      "Parse a workprot source file and pretty print as markdown",
+    )
+    .action(commands.parse);
+  cli
+    .command("xlsx <path>", "Generate xlsx file from workprot source file")
+    .option(
+      "--headers <headers>",
+      "Custom spreadsheet column headers (comma separated)",
+    )
+    .action((argPath, options) => commands.toXlsx(argPath, options.headers));
+  cli.help();
+  cli.parse();
 }
 
 await main();
