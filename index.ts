@@ -82,7 +82,7 @@ async function main(): Promise<void> {
         await commands.parse(positionals[3]);
         break;
 
-      case "to-xlsx":
+      case "xlsx":
         await commands.toXlsx(positionals[3], values.header);
         break;
 
