@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@initics/tsm": "^1.0.2",
-    "gray-matter": "^4.0.3",
-    "xlsx": "^0.18.5"
+    "exceljs": "^4.4.0",
+    "gray-matter": "^4.0.3"
   }
 }
