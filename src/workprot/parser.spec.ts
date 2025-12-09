@@ -10,6 +10,8 @@ describe("workprot parser", () => {
 
     const result = parse(input);
 
+    expect(result.total).toBe(3);
+    expect(result.todo).toBe(false);
     expect(result.entries).toHaveLength(1);
     expect(result.entries[0]).toBeDefined();
     const entry = result.entries[0]!;
@@ -50,6 +52,7 @@ describe("workprot parser", () => {
 
     const result = parse(input);
 
+    expect(result.todo).toBe(true);
     expect(result.entries).toHaveLength(1);
     expect(result.entries[0]).toBeDefined();
     const entry = result.entries[0]!;
@@ -103,6 +106,8 @@ describe("workprot parser", () => {
 
     const result = parse(input);
 
+    expect(result.total).toBe(16.75);
+    expect(result.todo).toBe(false);
     expect(result.entries).toHaveLength(3);
     expect(result.entries[0]).toBeDefined();
     expect(result.entries[1]).toBeDefined();
