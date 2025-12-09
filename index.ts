@@ -6,6 +6,8 @@ import packageJson from "./package.json" with { type: "json" };
 import { parse as parseWorkprot } from "./src/workprot/parser";
 import { serializeXlsxFile as serializeWorkbookXlsxFile } from "./src/workprot/serialize-xlsx";
 import type { Workprot } from "./src/workprot/workprot";
+import { loadConfig } from "./src/config";
+import type { Config } from "./src/config/config";
 
 async function validateWorkprotSourcePath(
   path: string | undefined,
@@ -44,22 +46,23 @@ const commands = {
     const workprot = await parse(path);
     prettyPrint(workprot);
   },
-  toXlsx: async (argPath: string | undefined, customHeaders?: string) => {
-    const headers = customHeaders ? customHeaders.split(",") : undefined;
+  toXlsx: async (config: Config, argPath: string | undefined) => {
     const path = await validateWorkprotSourcePath(argPath);
     const workprot = await parse(path);
     if (workprot.todo) {
       console.warn("WARN: Workprot contains TODO entries.");
     }
     serializeWorkbookXlsxFile(
+      config,
       `${basename(path, extname(path))}.xlsx`,
       workprot,
-      headers,
     );
   },
 };
 
 async function main(): Promise<void> {
+  const config = await loadConfig(process.cwd());
+
   const cli = cac("workprot");
   cli.version((packageJson as any).version || "0.0.0");
   cli.command("").action(() => cli.outputHelp());
@@ -71,11 +74,7 @@ async function main(): Promise<void> {
     .action(commands.parse);
   cli
     .command("xlsx <path>", "Generate xlsx file from workprot source file")
-    .option(
-      "--headers <headers>",
-      "Custom spreadsheet column headers (comma separated)",
-    )
-    .action((argPath, options) => commands.toXlsx(argPath, options.headers));
+    .action((argPath) => commands.toXlsx(config, argPath));
   cli.help();
   cli.parse();
 }

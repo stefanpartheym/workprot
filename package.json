@@ -16,6 +16,7 @@
     "@initics/tsm": "^1.0.2",
     "cac": "^6.7.14",
     "exceljs": "^4.4.0",
-    "gray-matter": "^4.0.3"
+    "gray-matter": "^4.0.3",
+    "smol-toml": "^1.5.2"
   }
 }
