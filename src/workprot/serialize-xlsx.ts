@@ -80,7 +80,10 @@ export function serializeXlsx(
   if (headers) {
     columnDefinitions.setNames(headers);
   }
-  sheet.addRow(columnDefinitions.headers);
+
+  // Add header row.
+  const headerRow = sheet.addRow(columnDefinitions.headers);
+  headerRow.font = { bold: true };
 
   // Set column widths and styles.
   columnDefinitions.columns.forEach((col) => {
