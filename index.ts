@@ -46,6 +46,14 @@ const commands = {
     const workprot = await parse(path);
     prettyPrint(workprot);
   },
+  total: async (argPath: string | undefined) => {
+    const path = await validateWorkprotSourcePath(argPath);
+    const workprot = await parse(path);
+    if (workprot.todo) {
+      console.warn("WARN: Workprot contains TODO entries.");
+    }
+    console.log(workprot.total);
+  },
   toXlsx: async (config: Config, argPath: string | undefined) => {
     const path = await validateWorkprotSourcePath(argPath);
     const workprot = await parse(path);
@@ -72,6 +80,12 @@ async function main(): Promise<void> {
       "Parse a workprot source file and pretty print as markdown",
     )
     .action(commands.parse);
+  cli
+    .command(
+      "total <path>",
+      "Calculates the total hours of work spent in a workprot source file",
+    )
+    .action(commands.total);
   cli
     .command("xlsx <path>", "Generate xlsx file from workprot source file")
     .action((argPath) => commands.toXlsx(config, argPath));
