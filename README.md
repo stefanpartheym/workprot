@@ -1,15 +1,29 @@
-# invscripts
+# workprot
 
-To install dependencies:
+A tool to parse workprot (work protocol) files and export them to different formats (e.g., XLSX), or display summary statistics like total hours spent.
+
+## Quick Start
 
 ```bash
 bun install
+bun run index.ts --help
 ```
 
-To run:
+## Commands
+
+| Command        | Description                                        |
+| -------------- | -------------------------------------------------- |
+| `parse <path>` | Parse a workprot file and pretty print as markdown |
+| `total <path>` | Calculate total hours spent in a workprot file     |
+| `xlsx <path>`  | Generate an XLSX file from a workprot file         |
+
+## Example
 
 ```bash
-bun run index.ts
+bun run index.ts total ./my-workprot.md
 ```
 
-This project was created using `bun init` in bun v1.3.1. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.
+## Requirements
+
+- [Bun](https://bun.sh) runtime
+
