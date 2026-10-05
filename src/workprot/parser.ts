@@ -75,6 +75,7 @@ export class WorkprotParser {
     const len = content.length;
     workprotBuilder.setAuthor(data.author);
     workprotBuilder.setProject(data.project);
+    workprotBuilder.setBudget(data.budget);
 
     for (let i = 0; i < len; i++) {
       const char = content[i]!;
@@ -246,6 +247,7 @@ export class WorkprotParser {
 class WorkprotBuilder {
   private author: string = "";
   private project: string = "";
+  private budget: number | null = null;
   private entries: WorkEntryBuilder[] = [];
 
   get hasEntries(): boolean {
@@ -268,6 +270,25 @@ class WorkprotBuilder {
     this.project = project || "";
   }
 
+  setBudget(budget: unknown): void {
+    if (budget === null || budget === undefined) {
+      this.budget = null;
+      return;
+    }
+    // Quoted YAML values such as `budget: "60"` arrive as strings.
+    const hours =
+      typeof budget === "string" && budget.trim() !== ""
+        ? Number(budget)
+        : budget;
+    if (typeof hours === "number" && Number.isFinite(hours) && hours > 0) {
+      this.budget = hours;
+    } else {
+      throw new Error(
+        `Invalid budget in frontmatter: ${JSON.stringify(budget)} (expected a positive number of hours)`,
+      );
+    }
+  }
+
   addEntry(): void {
     this.entries.push(new WorkEntryBuilder());
   }
@@ -277,6 +298,7 @@ class WorkprotBuilder {
       this.author,
       this.project,
       this.entries.map((entry) => entry.build()),
+      this.budget,
     );
   }
 }

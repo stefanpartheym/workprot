@@ -3,6 +3,10 @@ export class Workprot {
     readonly author: string,
     readonly project: string,
     readonly entries: WorkEntry[],
+    /**
+     * Maximum hours per calendar month, `null` if unlimited.
+     */
+    readonly budget: number | null = null,
   ) {}
 
   get total(): number {

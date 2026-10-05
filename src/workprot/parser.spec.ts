@@ -134,4 +134,57 @@ describe("workprot parser", () => {
     expect(entry3.timeRanges).toHaveLength(3);
     expect(entry3.logs).toHaveLength(2);
   });
+
+  test("parses budget from frontmatter", () => {
+    const input = `---
+project: Lorem
+author: Ipsum
+budget: 60
+---
+
+- [ ] 2025-10-01:
+    - 09:00 – 12:00`;
+
+    const result = parse(input);
+
+    expect(result.budget).toBe(60);
+    expect(result.project).toBe("Lorem");
+    expect(result.author).toBe("Ipsum");
+  });
+
+  test("treats missing budget as unlimited", () => {
+    const input = `---
+project: Lorem
+---
+
+- [ ] 2025-10-01:
+    - 09:00 – 12:00`;
+
+    expect(parse(input).budget).toBeNull();
+  });
+
+  test.each([
+    ["60", 60],
+    ["12.5", 12.5],
+    [12.5, 12.5],
+  ])("parses budget %p as %p hours", (budget, hours) => {
+    const input = `---
+budget: ${JSON.stringify(budget)}
+---
+`;
+
+    expect(parse(input).budget).toBe(hours);
+  });
+
+  test.each([["abc"], [""], ["12h"], [0], [-5], [true]])(
+    "rejects invalid budget %p",
+    (budget) => {
+    const input = `---
+budget: ${JSON.stringify(budget)}
+---
+`;
+
+      expect(() => parse(input)).toThrow("Invalid budget");
+    },
+  );
 });
