@@ -1,2 +1,10 @@
 [tools]
 bun = "1.5.0"
+
+[tasks.install]
+description = "Install workprot as a standalone executable to ~/.local/bin"
+run = [
+  "bun install --frozen-lockfile",
+  "mkdir -p \"$HOME/.local/bin\"",
+  "bun build --compile index.ts --outfile \"$HOME/.local/bin/workprot\"",
+]

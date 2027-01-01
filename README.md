@@ -9,6 +9,14 @@ bun install
 bun run index.ts --help
 ```
 
+## Installation
+
+Build a standalone executable and install it to `~/.local/bin/workprot` using [mise](https://mise.jdx.dev):
+
+```bash
+mise run install
+```
+
 ## Commands
 
 | Command         | Description                                        |
